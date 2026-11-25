@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🗣️ → 📝 → 🌐 &nbsp; Where Terms Get Lost
+# 🗣️ Said &nbsp;·&nbsp; 👂 Heard &nbsp;·&nbsp; ❓ Lost
 
-### Speaker delivery, recognition, translation and interpreting — tracing domain terms through speech translation
+### Tracing domain terms through speech translation — speaker delivery, recognition, translation and interpreting
 
 <p>
 <img alt="Python" src="https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white">
@@ -192,8 +192,8 @@ orchestration we ran on two GPU servers (paths are site-specific; adapt before u
 ## 📝 Citation
 
 ```bibtex
-@article{guragain2026wheretermsgetlost,
-  title   = {Where Terms Get Lost: Speaker Delivery and Domain-Term Loss in Speech Translation},
+@article{guragain2026saidheardlost,
+  title   = {Said, Heard, Lost: Tracing Domain Terms Through Speech Translation},
   author  = {Guragain, Anmol and others},
   journal = {Computer Speech \& Language},
   note    = {Under review},
