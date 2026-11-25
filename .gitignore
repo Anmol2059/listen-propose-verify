@@ -1,0 +1,53 @@
+# --- data, models, outputs (never versioned: licensed corpora, large, regenerable) ---
+data/
+datasets/
+hf_cache/
+**/results/
+**/logs/
+**/stale/
+*.parquet
+*.jsonl
+*.wav
+*.flac
+*.mp3
+*.npy
+*.npz
+*.pt
+*.bin
+*.safetensors
+*.ckpt
+
+# validation sets quote corpus text (EPIC / Europarl-ST / CoVoST licences)
+**/asr_validation/
+**/asr2_validation/
+**/verify_validation/
+
+# --- papers and slides are built elsewhere ---
+*.pdf
+*.docx
+*.pptx
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv/
+.venv/
+env/
+
+# --- secrets and local config ---
+.env
+.env.*
+*.key
+credentials*.json
+.claude/settings.local.json
+
+# --- editors / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store

@@ -1,0 +1,26 @@
+# Python 3.12; versions used for the paper (CUDA 12.4 builds of torch/torchaudio)
+torch==2.6.0
+torchaudio==2.6.0
+transformers==4.57.6
+accelerate==1.14.0
+sentencepiece==0.2.2
+datasets==5.0.1
+librosa==0.11.0
+soundfile==0.14.0
+numpy==1.26.4
+pandas==3.0.5
+pyarrow==25.0.0
+scipy==1.17.1
+scikit-learn==1.9.0
+statsmodels==0.15.0
+lightgbm==4.7.0
+rapidfuzz==3.14.5
+jiwer==4.0.0
+sacrebleu==2.6.0
+snowballstemmer==3.1.1
+spacy==3.8.18            # + python -m spacy download es_core_news_md es_core_news_lg
+opensmile==2.6.0         # eGeMAPS
+praat-parselmouth==0.4.7
+google-genai==2.20.0     # optional: Gemini cross-check of the English judge (GEMINI_API_KEY)
+python-dotenv==1.2.3
+tqdm==4.70.0
