@@ -11,6 +11,7 @@
 <img alt="Training-free" src="https://img.shields.io/badge/ASR%20%26%20MT-training--free-2ea44f">
 <img alt="Language pair" src="https://img.shields.io/badge/es%20→%20en-speech%20translation-8A2BE2">
 <img alt="Status" src="https://img.shields.io/badge/status-under%20submission-orange">
+<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
 **Companion code for our journal submission to *Computer Speech & Language*,<br>
@@ -76,7 +77,7 @@ Every analysis runs on the **whole** set, with the same pipeline on every corpus
 | **Europarl-ST v1.1** es→en | parliamentary speech | 11,165 segments · 1,135 speeches · 85 speakers | reference translation | replication at scale |
 | **CoVoST 2** es→en (test) | read Wikipedia-style sentences (Common Voice) | 13,221 utterances | reference translation | out-of-domain contrast / negative control |
 
-Corpora are **not** redistributed here; see each corpus’ licence.
+Corpora are **not** redistributed here; see each corpus’ licence. The MIT licence covers the code only.
 
 ## 🧪 Systems
 
@@ -199,6 +200,11 @@ orchestration we ran on two GPU servers (paths are site-specific; adapt before u
   year    = {2026}
 }
 ```
+
+## ⚖️ License
+
+Code released under the [MIT License](LICENSE). The corpora (EPIC, Europarl-ST, CoVoST 2) and the pretrained
+models keep their own licences and terms of use.
 
 <div align="center">
 <sub>Training-free · whole datasets · same pipeline on every corpus · negative results reported</sub>
