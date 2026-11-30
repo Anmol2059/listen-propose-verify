@@ -13,7 +13,7 @@
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
-**[Try the interactive walk-through](https://anmol2059.github.io/where-terms-get-lost/)** ·
+**[Try the interactive walk-through](https://listen-propose-verify.vercel.app)** ·
 [How it works](#how-it-works) · [Results](#results) · [Reproduce](#reproducing) · [Repository](#repository-map) · [Citation](#citation)
 
 <img src="web/public/img/overview.png" alt="Listen-Propose-Verify: a listener transcribes the speech, a term memory and a language model propose candidates, and a CTC verifier listens to the audio again before the transcript is translated" width="860">
@@ -121,7 +121,7 @@ For GitHub Pages: `NEXT_PUBLIC_BASE_PATH=/where-terms-get-lost npm run build` an
 
 ```
 where-terms-get-lost/
-├── web/                            project page and interactive walk-through (Next.js; deploy on Vercel with root web/)
+├── web/                            project page and walk-through (Next.js), live at listen-propose-verify.vercel.app
 ├── docs/                           static export of web/ served by GitHub Pages
 ├── experiments/
 │   ├── exp50_journal_build/        EPIC units, sentences, speaker metadata
