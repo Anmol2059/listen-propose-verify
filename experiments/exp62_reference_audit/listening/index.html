@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listening check: was the word said?</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --mute:#6b7280; --line:#e3e6eb; --acc:#2453a6;
+          --yes:#1f7a4d; --no:#b42318; --diff:#9a5b00; --unc:#5b6472; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:820px; margin:40px auto; padding:0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:28px; }
+  h1 { font-size:22px; margin:0 0 12px; }
+  .mute { color:var(--mute); font-size:14px; }
+  .bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:6px 0 22px; }
+  .bar > div { height:100%; background:var(--acc); width:0; transition:width .2s; }
+  .top { display:flex; justify-content:space-between; align-items:baseline; }
+  .sent { font-size:20px; line-height:1.6; margin:18px 0 8px; }
+  .sent mark { background:#fde68a; padding:1px 4px; border-radius:4px; font-weight:600; }
+  .q { font-size:17px; margin:22px 0 12px; }
+  .q b { background:#fde68a; padding:1px 5px; border-radius:4px; }
+  audio { width:100%; margin-top:10px; }
+  .btns { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+  button { font:inherit; border:1px solid var(--line); background:#fff; border-radius:10px; padding:14px 8px; cursor:pointer; }
+  button:hover { border-color:var(--ink); }
+  .lab { font-weight:600; display:block; }
+  .key { font-size:12px; color:var(--mute); }
+  .sel-yes { background:var(--yes); color:#fff; border-color:var(--yes); }
+  .sel-no { background:var(--no); color:#fff; border-color:var(--no); }
+  .sel-different { background:var(--diff); color:#fff; border-color:var(--diff); }
+  .sel-unclear { background:var(--unc); color:#fff; border-color:var(--unc); }
+  .sel-yes .key, .sel-no .key, .sel-different .key, .sel-unclear .key { color:#eef; }
+  input[type=text] { font:inherit; width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; }
+  .nav { display:flex; justify-content:space-between; margin-top:22px; }
+  .nav button { padding:10px 18px; }
+  .primary { background:var(--acc); color:#fff; border-color:var(--acc); }
+  ul { padding-left:20px; } li { margin:4px 0; }
+  .hide { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <div id="start" class="card">
+    <h1>Listening check: was the word said?</h1>
+    <p>You will hear about 100 short clips of Spanish speech. Each comes with the <em>written</em> reference
+       sentence, with one word highlighted. Listen and decide whether the speaker actually says that word.</p>
+    <ul>
+      <li><b>Yes</b>: the word is spoken. An accent or slightly different pronunciation still counts.</li>
+      <li><b>No</b>: the word is not said at all (skipped, or not in the clip).</li>
+      <li><b>Different</b>: something else is said in its place (e.g. "la ONU" for "Naciones Unidas"). Type what, if you can.</li>
+      <li><b>Unclear</b>: you cannot tell (noise, overlap).</li>
+    </ul>
+    <p class="mute">Answer on your own, from the audio only, without discussing with the others. Your answers save
+       after every click; you can close the page and come back with the same name.</p>
+    <p class="mute">Keys: <b>Space</b> play/pause, <b>Y</b> yes, <b>N</b> no, <b>D</b> different, <b>U</b> unclear,
+       <b>&larr; &rarr;</b> previous/next.</p>
+    <label>Your name <input id="name" type="text" placeholder="e.g. anmol" autocomplete="off"></label>
+    <div class="nav"><span></span><button id="go" class="primary">Start</button></div>
+  </div>
+
+  <div id="task" class="card hide">
+    <div class="top"><span id="pos" class="mute"></span><span id="who" class="mute"></span></div>
+    <div class="bar"><div id="prog"></div></div>
+    <div class="mute" id="corpus"></div>
+    <div class="sent" id="sent"></div>
+    <audio id="audio" controls preload="auto"></audio>
+    <div class="q">Is <b id="word"></b> said as written?</div>
+    <div class="btns">
+      <button data-l="yes"><span class="lab">Yes</span><span class="key">Y</span></button>
+      <button data-l="no"><span class="lab">No</span><span class="key">N</span></button>
+      <button data-l="different"><span class="lab">Different</span><span class="key">D</span></button>
+      <button data-l="unclear"><span class="lab">Unclear</span><span class="key">U</span></button>
+    </div>
+    <p class="mute" style="margin:16px 0 6px">What was said instead (optional)</p>
+    <input id="note" type="text" autocomplete="off">
+    <div class="nav"><button id="prev">&larr; Previous</button><button id="next" class="primary">Next &rarr;</button></div>
+  </div>
+
+  <div id="done" class="card hide">
+    <h1>All done, thank you!</h1>
+    <p id="donemsg"></p>
+    <div class="nav"><button id="review">Review my answers</button><span></span></div>
+  </div>
+</main>
+<script>
+const K = new URLSearchParams(location.search).get("k") || "";
+let name = "", items = [], ans = {}, i = 0, plays = 0;
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const answered = () => items.filter(x => ans[x.id]).length;
+
+$("name").value = localStorage.getItem("listen_name") || "";
+$("go").onclick = async () => {
+  name = $("name").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  if (!name) { $("name").focus(); return; }
+  localStorage.setItem("listen_name", name);
+  const r = await fetch(`items?k=${K}&name=${encodeURIComponent(name)}`).then(r => r.json());
+  items = r.items; ans = r.answers || {};
+  i = items.findIndex(x => !ans[x.id]); if (i < 0) i = 0;
+  $("start").classList.add("hide"); $("task").classList.remove("hide"); $("who").textContent = name;
+  show();
+};
+
+function show() {
+  const it = items[i]; plays = 0;
+  $("pos").textContent = `Clip ${i + 1} of ${items.length} · ${answered()} answered`;
+  $("prog").style.width = `${100 * answered() / items.length}%`;
+  $("corpus").textContent = it.corpus;
+  $("sent").innerHTML = esc(it.shown).replace(/\[([^\]]+)\]/, "<mark>$1</mark>");
+  $("word").textContent = it.token;
+  $("audio").src = `clip/${it.id}?k=${K}`;
+  $("audio").play().catch(() => {});
+  const a = ans[it.id] || {};
+  $("note").value = a.note || "";
+  document.querySelectorAll(".btns button").forEach(b => b.className = a.label === b.dataset.l ? `sel-${b.dataset.l}` : "");
+}
+$("audio").addEventListener("play", () => plays++);
+
+async function pick(label) {
+  const it = items[i];
+  ans[it.id] = {label, note: $("note").value, plays};
+  document.querySelectorAll(".btns button").forEach(b => b.className = label === b.dataset.l ? `sel-${label}` : "");
+  await fetch(`answer?k=${K}`, {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({name, id: it.id, label, note: $("note").value, plays})});
+  $("pos").textContent = `Clip ${i + 1} of ${items.length} · ${answered()} answered`;
+  $("prog").style.width = `${100 * answered() / items.length}%`;
+}
+async function saveNote() {
+  const it = items[i], a = ans[it.id];
+  if (a && a.note !== $("note").value) await pick(a.label);
+}
+async function go(d) {
+  await saveNote();
+  if (d > 0 && i === items.length - 1) { finish(); return; }
+  i = Math.max(0, Math.min(items.length - 1, i + d)); show();
+}
+function finish() {
+  $("audio").pause();
+  const n = answered(), miss = items.length - n;
+  $("task").classList.add("hide"); $("done").classList.remove("hide");
+  $("donemsg").textContent = miss ? `${n} of ${items.length} answered; ${miss} still open. Use Review to finish them.`
+                                  : `All ${n} clips answered and saved as "${name}".`;
+}
+$("review").onclick = () => { $("done").classList.add("hide"); $("task").classList.remove("hide");
+  i = items.findIndex(x => !ans[x.id]); if (i < 0) i = 0; show(); };
+document.querySelectorAll(".btns button").forEach(b => b.onclick = () => pick(b.dataset.l));
+$("next").onclick = () => go(1); $("prev").onclick = () => go(-1);
+document.addEventListener("keydown", e => {
+  if ($("task").classList.contains("hide")) { if (e.key === "Enter") $("go").click(); return; }
+  if (e.target === $("note")) { if (e.key === "Enter") go(1); return; }
+  const m = {y: "yes", n: "no", d: "different", u: "unclear"}[e.key.toLowerCase()];
+  if (m) { pick(m); return; }
+  if (e.key === " ") { e.preventDefault(); const a = $("audio"); a.paused ? a.play() : a.pause(); }
+  if (e.key === "ArrowRight") go(1);
+  if (e.key === "ArrowLeft") go(-1);
+});
+</script>
+</body>
+</html>

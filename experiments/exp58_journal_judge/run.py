@@ -411,16 +411,25 @@ def part_labels(judge: str):
         todo.append((cname, J / cname, load_j(f.name)))
     # recognition (asr2) texts for the orthographic correction (orth_fix.py): an E verdict on a
     # near-identical rendering of the term is the judge's validated failure mode -> A
-    from orth_fix import TAU, corrected
+    # The same correction for every judged stage (st, mt, int: the output vs the term and its English
+    # form), since names misspelled by the recogniser propagate into the translation.
+    from orth_fix import TAU, near_match
     texts = {}
-    for f in [OUT / "full_any.jsonl", *sorted(OUT.glob("xc_*.jsonl"))]:
-        if f.name.endswith(f"_{judge}.jsonl") or not f.exists() or any(f.name.endswith(f"_{j}.jsonl") for j in QWEN):
+    for f in [OUT / "full_any.jsonl", OUT / "full_int_a.jsonl", OUT / "full_int_b.jsonl", *sorted(OUT.glob("xc_*.jsonl"))]:
+        if not f.exists() or any(f.name.endswith(f"_{j}.jsonl") for j in (*QWEN, "gemini")):
             continue
         for l in f.open():
             r = json.loads(l)
-            if r.get("kind") == "asr2":
-                texts[(r["session"], r["idx"], "asr2")] = (r["term"], r["tgt"])
-    rep["orth_fix"] = {"tau": TAU, "items_with_text": len(texts)}
+            if r.get("kind") in ("asr2", "st", "mt", "int"):
+                # English side: the English form, plus the Spanish form only for names (capitalised) -- a
+                # Spanish common word close to an English one can be a false friend (informe / inform)
+                forms = [r["term"]] if r["kind"] == "asr2" else (
+                    ([r["en"]] if r.get("en") else []) + ([r["term"]] if r["term"][:1].isupper() else []))
+                texts[(r["session"], r["idx"], r["kind"])] = (forms, r["tgt"])
+
+    def corrected(L, forms, tgt):
+        return "A" if L == "E" and any(near_match(x, tgt) for x in forms if x) else L
+    rep["orth_fix"] = {"tau": TAU, "items_with_text": len(texts), "kinds": ["asr2", "st", "mt", "int"], "flipped": {}}
     for cname, d, full in todo:
         if not full:
             continue
@@ -438,12 +447,14 @@ def part_labels(judge: str):
             key = lambda i: i if isinstance(i, str) else int(i)  # noqa: E731
             labs = [full.get((s_, key(i), kd), {}).get("label", "?") if v == 1 else "kept"
                     for s_, i, v in zip(df.session, df.idx, y)]
-            if kd == "asr2":
+            if kd in ("asr2", "st", "mt", "int"):
                 raw = [np.nan if pd.isna(v) else (0 if v == 0 else (int(L in "CDE") if L in "ABCDE" else np.nan))
                        for v, L in zip(y, labs)]
-                sem["y_asr_sem_raw"] = raw  # uncorrected judge, for the paper's validation section
-                labs = [corrected(L, *texts.get((s_, key(i), kd), ("", ""))) if L == "E" else L
-                        for L, s_, i in zip(labs, df.session, df.idx)]
+                sem[{"asr2": "y_asr_sem_raw"}.get(kd, f"y_{kd}_sem_raw")] = raw  # uncorrected judge (validation)
+                new = [corrected(L, *texts.get((s_, key(i), kd), ([], ""))) if L == "E" else L
+                       for L, s_, i in zip(labs, df.session, df.idx)]
+                rep["orth_fix"]["flipped"][f"{cname}:{kd}"] = int(sum(a != b for a, b in zip(labs, new)))
+                labs = new
             if not any(L in "ABCDE" for L in labs if L != "kept"):
                 continue
             ys = [np.nan if pd.isna(v) else (0 if v == 0 else (int(L in "CDE") if L in "ABCDE" else np.nan))

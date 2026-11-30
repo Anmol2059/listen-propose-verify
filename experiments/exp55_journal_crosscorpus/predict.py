@@ -30,12 +30,24 @@ sys.path.insert(0, str(REPO / "experiments/exp54_journal_predict"))
 from run import groups, oof  # noqa: E402
 
 OUT = REPO / "experiments/exp55_journal_crosscorpus/results"
-CORPORA = ["epic", "europarlst", "covost2"]
+import os
+CORPORA = ["epic", "europarlst_full", "covost2_all"]  # whole sets only (as replicate.py)
+TERMDEF = os.environ.get("TERMDEF", "term_domain")  # same unit definition as the rest of the paper
 
 
 def load(corpus: str, model: str) -> pd.DataFrame:
     d = REPO / "data/journal" / ("" if corpus == "epic" else corpus)
     df = pd.read_parquet(d / f"table_{model}.parquet")
+    sys.path.insert(0, str(REPO / "experiments/exp60_journal_terms"))
+    from terms import with_terms
+    df = with_terms(df, d, TERMDEF)
+    sem = d / ("sem_labels.parquet" if corpus == "epic" else f"sem_labels_{model}.parquet")
+    if model == "large-v3" and sem.exists():  # judged (meaning) labels, orth-corrected
+        s = pd.read_parquet(sem)
+        s = s[["session", "idx"] + [c for c in s.columns if c.endswith("_sem")]]
+        s["idx"] = s["idx"].astype(df["idx"].dtype)
+        df = df.drop(columns=[c for c in s.columns if c in df.columns and c not in ("session", "idx")])
+        df = df.merge(s, on=["session", "idx"], how="left")
     G = groups(df)
     g = df.groupby("speaker_id")[G["PROS"]]
     z = (df[G["PROS"]] - g.transform("mean")) / g.transform("std").replace(0, np.nan)
@@ -95,8 +107,9 @@ def main() -> int:
             "LEX+UNC+CORE": lex + G["UNC"] + core,
             "LEX+UNC+PROS": lex + G["UNC"] + G["PROS"] + [f"z_{x}" for x in G["PROS"]]}
     report = {"generated": datetime.now().isoformat(timespec="seconds"), "model": a.model, "kind": a.kind,
+              "termdef": TERMDEF, "corpora": list(data),
               "results": []}
-    for y in ("y_asr", "y_st", "y_mt"):
+    for y in ("y_asr", "y_asr_sem", "y_st", "y_st_sem", "y_mt"):
         for src in data:
             for tgt in data:
                 tr = data[src].dropna(subset=[y]) if y in data[src] else None
@@ -114,7 +127,7 @@ def main() -> int:
                                               "auc": auc, "ci": ci})
                     print(f"{y:5s} {src:10s} -> {tgt:10s} {name:14s} AUC={auc:.3f} [{ci[0]:.3f},{ci[1]:.3f}] "
                           f"n={len(te)} lost={te[y].mean():.3f}", flush=True)
-    f = OUT / f"crosscorpus_{a.model}_{a.kind}_{datetime.now():%Y-%m-%d_%H-%M-%S}.json"
+    f = OUT / f"crosscorpus_{a.model}_{a.kind}_{TERMDEF}_{datetime.now():%Y-%m-%d_%H-%M-%S}.json"
     f.write_text(json.dumps(report, indent=1))
     print(f"wrote {f.relative_to(REPO)}")
     return 0
