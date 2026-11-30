@@ -8,23 +8,46 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <p class="eyebrow">Interactive walk-through</p>
+<header class="hero">
+  <div class="wrap center">
+    <p class="venue">Computer Speech &amp; Language &middot; under review</p>
     <h1>Listen, Propose, Verify</h1>
-    <p class="lede">Recovering lost domain terms in cascaded speech translation. A recognizer mishears a term, two
-      proposers suggest what it may have been, and a separate CTC acoustic model listens to the audio again and
-      keeps only the edits the audio supports. Everything below comes from the actual run reported in the paper.</p>
-    <nav class="links">
-      <a href="https://github.com/Anmol2059/where-terms-get-lost">Code</a>
-      <a href="#how">How the check works</a>
-      <a href="#results">Results at a glance</a>
-    </nav>
+    <p class="sub">Recovering Lost Domain Terms in Cascaded Speech Translation</p>
+    <p class="authors">Anmol Guragain &middot; Santosh Dahal &middot; Jaime Bellver-Soler &middot; Ricardo de C&oacute;rdoba &middot; Luis Fernando D'Haro</p>
+    <p class="aff">THAU, IPTC, Universidad Polit&eacute;cnica de Madrid</p>
+    <div class="btns">
+      <a class="btn dark" href="#demo">&#9654;&nbsp; Try the walk-through</a>
+      <a class="btn" href="https://github.com/Anmol2059/where-terms-get-lost">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>&nbsp; Code</a>
+      <span class="btn ghost" title="The paper is under review">&#128196;&nbsp; Paper (under review)</span>
+    </div>
+    <div class="flow" aria-label="Listen, propose, verify, translate">
+      <div class="node rec">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="6" width="12" height="22" rx="6" fill="currentColor"/><path d="M12 22a12 12 0 0024 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 34v7M17 41h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        <b>Listen</b><span>any recognizer writes a transcript</span></div>
+      <div class="arrow">&rarr;</div>
+      <div class="node prop">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="13" width="22" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 21h12M10 27h9M10 33h11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M36 9a8 8 0 00-5 14.2V27h10v-3.8A8 8 0 0036 9z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M32 31h8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        <b>Propose</b><span>term memory and language model suggest candidates</span></div>
+      <div class="arrow">&rarr;</div>
+      <div class="node ver">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="13" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M31 31l11 11" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M15 21l4.5 4.5L28 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <b>Verify</b><span>a CTC model listens again and keeps what the audio supports</span></div>
+      <div class="arrow">&rarr;</div>
+      <div class="node mt">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="7" width="24" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><text x="16" y="20" font-size="10" font-weight="700" text-anchor="middle" fill="currentColor" font-family="system-ui,sans-serif">es</text><rect x="20" y="23" width="24" height="18" rx="4" fill="currentColor"/><text x="32" y="36" font-size="10" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">en</text></svg>
+        <b>Translate</b><span>the repaired transcript reaches the English output</span></div>
+    </div>
+    <p class="lede">A recognizer mishears a domain term, and the translator cannot restore it. LPV lets two proposers suggest
+      what the term may have been and accepts an edit only if a separate acoustic model, listening to the same audio,
+      prefers it both to the original words and to deleting them. No training, no access to the recognizer's internals.
+      Everything below is from the run reported in the paper.</p>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="pick" aria-label="Choose an example">
+  <section class="pick" id="demo" aria-label="Choose an example">
+    <h2 class="sec">Step through three real sentences</h2>
     <h2 class="sr">Choose an example</h2>
     <div id="tabs" class="tabs" role="tablist"></div>
     <p id="story" class="story"></p>
