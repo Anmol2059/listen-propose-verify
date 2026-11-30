@@ -109,12 +109,13 @@ def main() -> int:
     (OUT / "lpv_verify3.tex").write_text("\n".join(rows) + "\n")
 
     # ---- summary macros (nine listeners x three corpora, realistic arm)
-    rel, wer_b, harm = [], [], []
+    rel, werd, harm = [], [], []
     for c, _ in C3:
         S = R[c]["systems"]
         for L in ALL:
             n, v = S[f"{L}|LPV none"], S[f"{L}|LPV causalllm"]
             rel.append((n["loss"] - v["loss"]) / n["loss"])
+            werd.append(n["wer"] - v["wer"])
             harm.append(v["harm"])
     rel3 = []
     for c, _ in C3:
@@ -127,6 +128,8 @@ def main() -> int:
         "rel-all-max": f"{100 * max(rel):.0f}",
         "rel3-mean": f"{100 * sum(rel3) / len(rel3):.0f}",
         "harm-all-max": f"{100 * max(harm):.1f}",
+        "wer-drop-max": f"{100 * max(werd):.1f}",
+        "wer-rise-max": f"{-100 * min(werd):.2f}",
     }
     for c, ab in (("epic", "epic"), ("europarlst_full", "ep"), ("covost2_all", "cv")):
         S = R[c]["systems"]
