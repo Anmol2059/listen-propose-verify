@@ -115,12 +115,12 @@ python experiments/exp63_lpv/paper_tables_lpv.py
 
 `finish.sh` and `*_chain.sh` are the exact orchestration we ran on two GPU servers (paths are site-specific).
 `export_demo.py --out web` writes the data and audio of the walk-through. To preview the site: `cd web && npm install && npm run dev`.
-For GitHub Pages: `NEXT_PUBLIC_BASE_PATH=/where-terms-get-lost npm run build` and copy `web/out/` to `docs/`.
+For GitHub Pages: `NEXT_PUBLIC_BASE_PATH=/listen-propose-verify npm run build` and copy `web/out/` to `docs/`.
 
 ## Repository map
 
 ```
-where-terms-get-lost/
+listen-propose-verify/
 ├── web/                            project page and walk-through (Next.js), live at listen-propose-verify.vercel.app
 ├── docs/                           static export of web/ served by GitHub Pages
 ├── experiments/

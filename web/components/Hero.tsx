@@ -20,7 +20,7 @@ export default function Hero() {
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <a href="#demo" className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#2c3a42]">
             ▶ Try the walkthrough</a>
-          <a href="https://github.com/Anmol2059/where-terms-get-lost" className="inline-flex items-center gap-2 rounded-full border border-ink/80 bg-white px-5 py-2.5 text-[15px] font-semibold transition hover:-translate-y-0.5">
+          <a href="https://github.com/Anmol2059/listen-propose-verify" className="inline-flex items-center gap-2 rounded-full border border-ink/80 bg-white px-5 py-2.5 text-[15px] font-semibold transition hover:-translate-y-0.5">
             <Github className="h-4 w-4" /> Code</a>
           <span className="inline-flex cursor-default items-center gap-2 rounded-full border border-line bg-white px-5 py-2.5 text-[15px] font-semibold text-muted" title="The paper is under review">
             <Doc className="h-4 w-4" /> Paper · under review</span>

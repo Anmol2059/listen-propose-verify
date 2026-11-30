@@ -159,7 +159,7 @@ export function Footer() {
       <div className="section py-8 text-[13.5px] leading-relaxed text-muted">
         Audio and the official record: Europarl-ST v1.1 (Iranzo-Sánchez et al., ICASSP 2020), European Parliament speech,
         CC BY-NC 4.0. Transcripts, candidates, frame spans and scores are those of the run reported in the paper.
-        Code: <a className="underline" href="https://github.com/Anmol2059/where-terms-get-lost">github.com/Anmol2059/where-terms-get-lost</a>.
+        Code: <a className="underline" href="https://github.com/Anmol2059/listen-propose-verify">github.com/Anmol2059/listen-propose-verify</a>.
       </div>
     </footer>
   );
