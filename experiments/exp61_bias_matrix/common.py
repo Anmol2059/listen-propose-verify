@@ -121,12 +121,27 @@ def bias_proc(terms: list[str], w: float, tok):
     return LogitsProcessorList([SequenceBiasLogitsProcessor(sequence_bias=[[list(k), v] for k, v in sb.items()])])
 
 
+XCAL_N, SUB_FRAC = 20, 0.10
+
+
 def select_docs(sents, doc_of, mode: str) -> set:
-    """mode: cal (calibration speeches) | eval (everything else) | all"""
+    """mode: cal (calibration speeches) | eval (everything else) | all
+    | xcal    calibration-TRANSFER check: 20 random documents of a non-EPIC corpus (seed 2026); EPIC = cal
+    | evalsub weight-sensitivity sample: EPIC = eval; other corpora = seeded 10% of the documents not in xcal"""
     docs = {doc_of[s["session"]] for s in sents}
     if mode == "all":
         return docs
     cal = set(calibration_docs())
+    if mode in ("xcal", "evalsub"):
+        if docs & cal:  # EPIC
+            return {d for d in docs if (d in cal) == (mode == "xcal")}
+        order = sorted(docs)
+        random.Random(2026).shuffle(order)
+        xcal = set(order[:XCAL_N])
+        if mode == "xcal":
+            return xcal
+        rest = order[XCAL_N:]
+        return set(rest[:max(1, round(SUB_FRAC * len(docs)))])
     return {d for d in docs if (d in cal) == (mode == "cal")}
 
 

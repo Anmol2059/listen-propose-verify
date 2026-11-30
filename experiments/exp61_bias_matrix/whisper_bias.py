@@ -36,7 +36,7 @@ def main() -> int:
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", required=True)
-    ap.add_argument("--docs", default="eval", choices=["eval", "cal", "all"])
+    ap.add_argument("--docs", default="eval", choices=["eval", "cal", "all", "xcal", "evalsub"])
     ap.add_argument("--w", type=float, required=True)
     ap.add_argument("--arms", default="none,oracle,fused")
     ap.add_argument("--tag", required=True)

@@ -1,0 +1,577 @@
+{
+ "examples": [
+  {
+   "id": "arancel",
+   "title": "A term the recognizer missed",
+   "story": "The speaker says arancel (tariff). Whisper base writes the non-word la lanzel, and the translation talks about 'the price of lanzel'.",
+   "session": "en.20110202.18.3-255-000",
+   "sentence": 14,
+   "duration": 9.48,
+   "audio": "audio/arancel.mp3",
+   "said": "Nunca pudo prever en el año 2006 que la bajada del arancel iba a ser hasta los 75 euros como está previsto tras esos acuerdos",
+   "listener": "Whisper base (74M)",
+   "H": "nunca pudo prever en el año 2006 que la bajada de la lanzel iba a ser hasta los 75 euros, como está previsto, tras esos acuerdos.",
+   "memory_size": 3650,
+   "llm_suggestions": [
+    {
+     "wrong": "lanzel",
+     "correct": "arancel"
+    }
+   ],
+   "settings": {
+    "delta": 0,
+    "c_min": -6
+   },
+   "arms": {
+    "memory": [
+     0,
+     -3
+    ],
+    "llm": [
+     2,
+     -1
+    ],
+    "both": [
+     0,
+     -6
+    ]
+   },
+   "candidates": [
+    {
+     "term": "arancel",
+     "from": [
+      "language model",
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "la lanzel",
+     "span": [
+      11,
+      13
+     ],
+     "s": 0.0,
+     "delta": 20.272,
+     "ddel": 62.047,
+     "frames": [
+      135,
+      158
+     ],
+     "accepted": true,
+     "applied": true,
+     "why_rejected": []
+    },
+    {
+     "term": "previstos",
+     "from": [
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "previsto,",
+     "span": [
+      22,
+      23
+     ],
+     "s": -9.139,
+     "delta": -8.436,
+     "ddel": 68.984,
+     "frames": [
+      373,
+      397
+     ],
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)",
+      "the audio does not read the term clearly (s = -9.1 below the floor -6)"
+     ]
+    },
+    {
+     "term": "basada",
+     "from": [
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "bajada",
+     "span": [
+      9,
+      10
+     ],
+     "s": -11.079,
+     "delta": -11.08,
+     "ddel": 38.309,
+     "frames": [
+      118,
+      131
+     ],
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)",
+      "the audio does not read the term clearly (s = -11.1 below the floor -6)"
+     ]
+    }
+   ],
+   "repaired": {
+    "memory": "nunca pudo prever en el año 2006 que la bajada de arancel iba a ser hasta los 75 euros, como está previsto, tras esos acuerdos.",
+    "llm": "nunca pudo prever en el año 2006 que la bajada de arancel iba a ser hasta los 75 euros, como está previsto, tras esos acuerdos.",
+    "both": "nunca pudo prever en el año 2006 que la bajada de arancel iba a ser hasta los 75 euros, como está previsto, tras esos acuerdos.",
+    "unverified_llm": "nunca pudo prever en el año 2006 que la bajada de la arancel iba a ser hasta los 75 euros, como está previsto, tras esos acuerdos."
+   },
+   "english": {
+    "plain": "it could never have foreseen in 2006 that the decrease in the price of lanzel would be up to EUR 75, as envisaged, following those agreements.",
+    "memory": "it could never have foreseen in 2006 that the tariff reduction would be up to EUR 75, as envisaged, following those agreements.",
+    "llm": "it could never have foreseen in 2006 that the tariff reduction would be up to EUR 75, as envisaged, following those agreements.",
+    "both": "it could never have foreseen in 2006 that the tariff reduction would be up to EUR 75, as envisaged, following those agreements.",
+    "unverified_llm": "it could never have foreseen in 2006 that the tariff reduction would be up to EUR 75, as envisaged, following those agreements."
+   },
+   "frame_ms": 20
+  },
+  {
+   "id": "cicaa",
+   "title": "A term the record writes but the speaker did not say",
+   "story": "The official record writes CICAA (the Spanish acronym), but the speaker said ICAT in English. A glossary would push the recorded form; LPV only accepts what the audio supports.",
+   "session": "en.20120522.20.2-485-000",
+   "sentence": 6,
+   "duration": 14.7,
+   "audio": "audio/cicaa.mp3",
+   "said": "razonablemente había sido solicitado por el Consejo con el fin de obtener seguridad jurídica en la interpretación de determinados aspectos técnicos que podrían impedir el cumplimiento de las obligaciones de control impuestas por la CICAA",
+   "listener": "Whisper base (74M)",
+   "H": "que, razonablemente, había sido solicitado por el Consejo con el fin de obtener seguridad jurídica en la interpretación de determinados aspectos técnicos que podrían impedir el cumplimiento de las obligaciones de control impuestas por ICAD.",
+   "memory_size": 3621,
+   "llm_suggestions": [
+    {
+     "wrong": "ICAD",
+     "correct": "ICAT"
+    }
+   ],
+   "settings": {
+    "delta": 0,
+    "c_min": -6
+   },
+   "arms": {
+    "memory": [
+     0,
+     -3
+    ],
+    "llm": [
+     2,
+     -1
+    ],
+    "both": [
+     0,
+     -6
+    ]
+   },
+   "candidates": [
+    {
+     "term": "ICAT",
+     "from": [
+      "language model"
+     ],
+     "direct_substitution": false,
+     "replaces": "ICAD.",
+     "span": [
+      34,
+      35
+     ],
+     "s": -2.732,
+     "delta": 0.368,
+     "ddel": 15.202,
+     "frames": [
+      718,
+      733
+     ],
+     "accepted": true,
+     "applied": true,
+     "why_rejected": []
+    },
+    {
+     "term": "ICCAT",
+     "from": [
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "ICAD.",
+     "span": [
+      34,
+      35
+     ],
+     "s": -5.634,
+     "delta": -2.449,
+     "ddel": 12.385,
+     "frames": [
+      718,
+      733
+     ],
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)"
+     ]
+    },
+    {
+     "term": "escala",
+     "from": [
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "ICAD.",
+     "span": [
+      34,
+      35
+     ],
+     "s": -5.649,
+     "delta": -2.98,
+     "ddel": 11.854,
+     "frames": [
+      718,
+      733
+     ],
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)"
+     ]
+    },
+    {
+     "term": "jurídicas",
+     "from": [
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "jurídica",
+     "span": [
+      14,
+      15
+     ],
+     "s": -7.41,
+     "delta": -6.785,
+     "ddel": 91.298,
+     "frames": [
+      262,
+      296
+     ],
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)",
+      "the audio does not read the term clearly (s = -7.4 below the floor -6)"
+     ]
+    },
+    {
+     "term": "CICAA",
+     "from": [
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "ICAD.",
+     "span": [
+      34,
+      35
+     ],
+     "s": -8.312,
+     "delta": -5.75,
+     "ddel": 9.084,
+     "frames": [
+      718,
+      733
+     ],
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)",
+      "the audio does not read the term clearly (s = -8.3 below the floor -6)"
+     ]
+    },
+    {
+     "term": "becas",
+     "from": [
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "ICAD.",
+     "span": [
+      34,
+      35
+     ],
+     "s": -8.828,
+     "delta": -6.215,
+     "ddel": 8.619,
+     "frames": [
+      718,
+      733
+     ],
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)",
+      "the audio does not read the term clearly (s = -8.8 below the floor -6)"
+     ]
+    },
+    {
+     "term": "determinadas",
+     "from": [
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "determinados",
+     "span": [
+      19,
+      20
+     ],
+     "s": -9.586,
+     "delta": -9.586,
+     "ddel": 93.795,
+     "frames": [
+      368,
+      406
+     ],
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)",
+      "the audio does not read the term clearly (s = -9.6 below the floor -6)"
+     ]
+    },
+    {
+     "term": "Ítaca",
+     "from": [
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "ICAD.",
+     "span": [
+      34,
+      35
+     ],
+     "s": -9.749,
+     "delta": -6.581,
+     "ddel": 8.253,
+     "frames": [
+      718,
+      733
+     ],
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)",
+      "the audio does not read the term clearly (s = -9.7 below the floor -6)"
+     ]
+    },
+    {
+     "term": "jurídico",
+     "from": [
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "jurídica",
+     "span": [
+      14,
+      15
+     ],
+     "s": -9.938,
+     "delta": -10.055,
+     "ddel": 88.027,
+     "frames": [
+      262,
+      296
+     ],
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)",
+      "the audio does not read the term clearly (s = -9.9 below the floor -6)"
+     ]
+    }
+   ],
+   "repaired": {
+    "memory": "que, razonablemente, había sido solicitado por el Consejo con el fin de obtener seguridad jurídica en la interpretación de determinados aspectos técnicos que podrían impedir el cumplimiento de las obligaciones de control impuestas por ICAD.",
+    "llm": "que, razonablemente, había sido solicitado por el Consejo con el fin de obtener seguridad jurídica en la interpretación de determinados aspectos técnicos que podrían impedir el cumplimiento de las obligaciones de control impuestas por ICAD.",
+    "both": "que, razonablemente, había sido solicitado por el Consejo con el fin de obtener seguridad jurídica en la interpretación de determinados aspectos técnicos que podrían impedir el cumplimiento de las obligaciones de control impuestas por ICAT",
+    "unverified_llm": "que, razonablemente, había sido solicitado por el Consejo con el fin de obtener seguridad jurídica en la interpretación de determinados aspectos técnicos que podrían impedir el cumplimiento de las obligaciones de control impuestas por ICAT"
+   },
+   "english": {
+    "plain": "the Council had reasonably requested in order to obtain legal certainty in the interpretation of certain technical aspects which might impede compliance with the control obligations imposed by ICAD.",
+    "memory": "the Council had reasonably requested in order to obtain legal certainty in the interpretation of certain technical aspects which might impede compliance with the control obligations imposed by ICAD.",
+    "llm": "the Council had reasonably requested in order to obtain legal certainty in the interpretation of certain technical aspects which might impede compliance with the control obligations imposed by ICAD.",
+    "both": "which had been reasonably requested by the Council in order to obtain legal certainty in the interpretation of certain technical aspects which could impede compliance with the control obligations imposed by ICAT",
+    "unverified_llm": "which had been reasonably requested by the Council in order to obtain legal certainty in the interpretation of certain technical aspects which could impede compliance with the control obligations imposed by ICAT"
+   },
+   "frame_ms": 20
+  },
+  {
+   "id": "pepinos",
+   "title": "A correct word the language model would break",
+   "story": "Whisper base is right: pepinos (cucumbers). The language model, reading text only, 'corrects' it to pimientos (peppers). The acoustic check rejects that edit.",
+   "session": "en.20110607.6.2-049-000",
+   "sentence": 2,
+   "duration": 5.96,
+   "audio": "audio/pepinos.mp3",
+   "said": "El Comisario ha dicho textualmente que las sospechas sobre los pepinos españoles no se han confirmado",
+   "listener": "Whisper base (74M)",
+   "H": "El Comisario ha dicho textualmente que las sospechas sobre los pepinos españoles no se han confirmado.",
+   "memory_size": 3644,
+   "llm_suggestions": [
+    {
+     "wrong": "pepinos",
+     "correct": "pimientos"
+    }
+   ],
+   "settings": {
+    "delta": 0,
+    "c_min": -6
+   },
+   "arms": {
+    "memory": [
+     0,
+     -3
+    ],
+    "llm": [
+     2,
+     -1
+    ],
+    "both": [
+     0,
+     -6
+    ]
+   },
+   "candidates": [
+    {
+     "term": "Comisarios",
+     "from": [
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "Comisario",
+     "span": [
+      1,
+      2
+     ],
+     "s": -7.129,
+     "delta": -7.129,
+     "ddel": 97.731,
+     "frames": [
+      4,
+      28
+     ],
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)",
+      "the audio does not read the term clearly (s = -7.1 below the floor -6)"
+     ]
+    },
+    {
+     "term": "dichos",
+     "from": [
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "dicho",
+     "span": [
+      3,
+      4
+     ],
+     "s": -10.17,
+     "delta": -10.173,
+     "ddel": 52.043,
+     "frames": [
+      31,
+      43
+     ],
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)",
+      "the audio does not read the term clearly (s = -10.2 below the floor -6)"
+     ]
+    },
+    {
+     "term": "Comisaria",
+     "from": [
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "Comisario",
+     "span": [
+      1,
+      2
+     ],
+     "s": -10.42,
+     "delta": -10.55,
+     "ddel": 94.31,
+     "frames": [
+      4,
+      27
+     ],
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)",
+      "the audio does not read the term clearly (s = -10.4 below the floor -6)"
+     ]
+    },
+    {
+     "term": "dicha",
+     "from": [
+      "memory"
+     ],
+     "direct_substitution": false,
+     "replaces": "dicho",
+     "span": [
+      3,
+      4
+     ],
+     "s": -11.623,
+     "delta": -11.626,
+     "ddel": 50.589,
+     "frames": [
+      31,
+      42
+     ],
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)",
+      "the audio does not read the term clearly (s = -11.6 below the floor -6)"
+     ]
+    },
+    {
+     "term": "pimientos",
+     "from": [
+      "language model"
+     ],
+     "direct_substitution": true,
+     "replaces": "pepinos",
+     "span": [
+      10,
+      11
+     ],
+     "s": null,
+     "delta": -49.274,
+     "ddel": 31.11,
+     "frames": null,
+     "accepted": false,
+     "applied": false,
+     "why_rejected": [
+      "the edited sentence does not fit the audio better than the original (Delta <= 0)"
+     ]
+    }
+   ],
+   "repaired": {
+    "memory": "El Comisario ha dicho textualmente que las sospechas sobre los pepinos españoles no se han confirmado.",
+    "llm": "El Comisario ha dicho textualmente que las sospechas sobre los pepinos españoles no se han confirmado.",
+    "both": "El Comisario ha dicho textualmente que las sospechas sobre los pepinos españoles no se han confirmado.",
+    "unverified_llm": "El Comisario ha dicho textualmente que las sospechas sobre los pimientos españoles no se han confirmado."
+   },
+   "english": {
+    "plain": "The Commissioner has said that the suspicions about Spanish cucumbers have not been confirmed.",
+    "memory": "The Commissioner has said that the suspicions about Spanish cucumbers have not been confirmed.",
+    "llm": "The Commissioner has said that the suspicions about Spanish cucumbers have not been confirmed.",
+    "both": "The Commissioner has said that the suspicions about Spanish cucumbers have not been confirmed.",
+    "unverified_llm": "The Commissioner has said that the suspicions about Spanish peppers have not been confirmed."
+   },
+   "frame_ms": 20
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listen, Propose, Verify: an interactive walk-through</title>
+<meta name="description" content="Step through Listen-Propose-Verify (LPV) on three real Europarl-ST sentences: the recognizer's transcript, the proposers, the CTC acoustic check and the English translation.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Interactive walk-through</p>
+    <h1>Listen, Propose, Verify</h1>
+    <p class="lede">Recovering lost domain terms in cascaded speech translation. A recognizer mishears a term, two
+      proposers suggest what it may have been, and a separate CTC acoustic model listens to the audio again and
+      keeps only the edits the audio supports. Everything below comes from the actual run reported in the paper.</p>
+    <nav class="links">
+      <a href="https://github.com/Anmol2059/where-terms-get-lost">Code</a>
+      <a href="#how">How the check works</a>
+      <a href="#results">Results at a glance</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="pick" aria-label="Choose an example">
+    <h2 class="sr">Choose an example</h2>
+    <div id="tabs" class="tabs" role="tablist"></div>
+    <p id="story" class="story"></p>
+  </section>
+
+  <ol class="steps" id="stepper" aria-label="Pipeline steps">
+    <li data-step="1"><span>1</span>Listen</li>
+    <li data-step="2"><span>2</span>Propose</li>
+    <li data-step="3"><span>3</span>Verify</li>
+    <li data-step="4"><span>4</span>Edit</li>
+    <li data-step="5"><span>5</span>Translate</li>
+  </ol>
+
+  <!-- 1 Listen -->
+  <section class="card rec" id="s1">
+    <div class="card-h"><span class="badge rec">1</span><h3>Listen: the recognizer transcribes the speech</h3></div>
+    <div class="audio">
+      <button id="play" class="play" aria-label="Play the sentence">&#9654;</button>
+      <canvas id="wave" height="70" aria-label="Waveform of the sentence"></canvas>
+      <span id="dur" class="muted"></span>
+    </div>
+    <div class="lines">
+      <div class="line"><span class="tag">Official record</span><p id="said"></p></div>
+      <div class="line"><span class="tag rec">Whisper base wrote</span><p id="hyp"></p></div>
+    </div>
+    <p class="note">Words that differ from the record are marked. The listener is used as a black box: LPV reads only
+      this transcript, no scores or lattices.</p>
+    <button class="next" data-go="2">Propose candidates &rarr;</button>
+  </section>
+
+  <!-- 2 Propose -->
+  <section class="card prop hidden" id="s2">
+    <div class="card-h"><span class="badge prop">2</span><h3>Propose: who suggests what the missing term may be?</h3></div>
+    <p>Choose the proposers. The <b>term memory</b> holds the key words and labelled terms of other sitting days; the
+      <b>language model</b> (Qwen2.5-7B) reads the transcript and names words that look misrecognized.</p>
+    <div class="choose" role="group" aria-label="Proposers">
+      <button class="opt" data-arm="memory">Term memory</button>
+      <button class="opt" data-arm="llm">Language model</button>
+      <button class="opt on" data-arm="both">Both</button>
+    </div>
+    <div class="propose-grid">
+      <div class="pbox" id="pmem">
+        <h4>Term memory</h4>
+        <p class="muted" id="memtext"></p>
+      </div>
+      <div class="pbox" id="pllm">
+        <h4>Language model</h4>
+        <ul id="llmlist"></ul>
+      </div>
+    </div>
+    <h4 class="tray-h">Candidates sent to the verifier</h4>
+    <div id="tray" class="tray"></div>
+    <button class="next" data-go="3">Listen again &rarr;</button>
+  </section>
+
+  <!-- 3 Verify -->
+  <section class="card ver hidden" id="s3">
+    <div class="card-h"><span class="badge ver">3</span><h3>Verify: the CTC model listens to the same audio again</h3></div>
+    <p>For each candidate the verifier asks three questions. An edit is kept only if all three say yes.</p>
+    <div class="rules">
+      <div><b>Spot</b> Do some frames read the term? spotting score <i>s</i> above the floor <span id="cmin"></span></div>
+      <div><b>Fit</b> Does the edited sentence fit the audio better than the original? &Delta; &gt; <span id="dlt"></span></div>
+      <div><b>Explain</b> Does the term explain the frames better than deleting the words? &Delta;<sub>del</sub> &gt; 0</div>
+    </div>
+    <button id="runctc" class="run">Run the acoustic check</button>
+    <div id="loading" class="loading hidden"><span class="spin"></span>Listening again: spotting the candidates in the frame posteriors&hellip;</div>
+    <table id="ctc" class="ctc hidden">
+      <thead><tr><th>Candidate</th><th>from</th><th>replaces</th><th>spot <i>s</i></th><th>fit &Delta;</th><th>explain &Delta;<sub>del</sub></th><th>decision</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note" id="vernote"></p>
+    <button class="next hidden" id="go4" data-go="4">Apply the edits &rarr;</button>
+  </section>
+
+  <!-- 4 Edit -->
+  <section class="card ver hidden" id="s4">
+    <div class="card-h"><span class="badge ver">4</span><h3>Edit: the repaired transcript</h3></div>
+    <div class="lines">
+      <div class="line"><span class="tag rec">Before</span><p id="before"></p></div>
+      <div class="line"><span class="tag ver">After LPV</span><p id="after"></p></div>
+    </div>
+    <label class="switch"><input type="checkbox" id="showblind"> Compare with the language model's corrections applied without the check</label>
+    <div class="line hidden" id="blindline"><span class="tag bad">Unverified LLM</span><p id="blind"></p></div>
+    <button class="next" data-go="5">Translate &rarr;</button>
+  </section>
+
+  <!-- 5 Translate -->
+  <section class="card mt hidden" id="s5">
+    <div class="card-h"><span class="badge mt">5</span><h3>Translate: what the audience reads (NLLB-200 3.3B)</h3></div>
+    <div class="lines">
+      <div class="line"><span class="tag rec">Before</span><p id="enbefore"></p></div>
+      <div class="line"><span class="tag ver">After LPV</span><p id="enafter"></p></div>
+      <div class="line hidden" id="enblindline"><span class="tag bad">Unverified LLM</span><p id="enblind"></p></div>
+    </div>
+    <p class="verdict" id="verdict"></p>
+    <button class="next" id="again">Try another example &uarr;</button>
+  </section>
+
+  <section class="card plain" id="how">
+    <h3>How the check works</h3>
+    <p>The verifier is a character-level CTC model (wav2vec 2.0, XLSR-53 fine-tuned for Spanish) that is separate from
+      the recognizer. Its frame posteriors give the likelihood of any sentence. Spotting searches the best span of frames
+      that reads a candidate, framed by word separators. Localization finds the words of the transcript under that span.
+      Scoring compares three sentences: the transcript <i>H</i>, the edited transcript <i>H&prime;</i>, and the transcript with the
+      replaced words deleted <i>H<sup>&minus;</sup></i>:</p>
+    <p class="eq">&Delta; = log P(<i>H&prime;</i> | audio) &minus; log P(<i>H</i> | audio) &nbsp;&nbsp;&nbsp; &Delta;<sub>del</sub> = log P(<i>H&prime;</i> | audio) &minus; log P(<i>H<sup>&minus;</sup></i> | audio)</p>
+    <p>The deletion contrast is what keeps the repair faithful: if the recognizer wrote words that were never said,
+      deleting them already improves the score, so almost any replacement would pass &Delta;. &Delta;<sub>del</sub> asks
+      whether the term itself explains the frames. The two thresholds are set once per recognizer on 20 calibration
+      speeches; nothing is trained.</p>
+  </section>
+
+  <section class="card plain" id="results">
+    <h3>Results at a glance</h3>
+    <div class="facts">
+      <div><b>24.6% &rarr; 16.9%</b><span>term loss of Whisper base on Europarl-ST, with a memory of earlier sessions</span></div>
+      <div><b>&le; 0.8%</b><span>correct terms broken by an edit, in that realistic setting, on any corpus</span></div>
+      <div><b>9 recognizers</b><span>of three architectures improved on three Spanish&ndash;English corpora</span></div>
+      <div><b>1.5 GB</b><span>Whisper base + verifier, against 7.0 GB for Whisper large-v3</span></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Audio and the official record: Europarl-ST v1.1 (Iranzo-S&aacute;nchez et al., ICASSP 2020), European Parliament
+    speech, CC BY-NC 4.0. Transcripts, candidates, frame spans and scores are those of the run reported in the paper.
+    Paper under review at <i>Computer Speech &amp; Language</i>.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -40,7 +40,12 @@ from run import e1  # noqa: E402
 
 OUT = REPO / "experiments/exp61_bias_matrix/results"
 SYSTEMS = ("whisper", "nllb", "llm", "seamless", "whisperbase", "nllbbase", "llmbase",  # *base: ASR=base chain
-           "whisperprompt", "whisperbaseprompt")  # Whisper decoder-prompt arms (whisper_bias.py --mode prompt)
+           "whisperprompt", "whisperbaseprompt",  # Whisper decoder-prompt arms (whisper_bias.py --mode prompt)
+           # model-size ladder (night run): Whisper small/medium/turbo prompt arms carry their own asr_none;
+           # Qwen2.5 1.5B/3B/7B prompting (llm_mt.py LLM=...) on large-v3's asr_none
+           "whispersmallprompt", "whispermediumprompt", "whisperlarge-v3-turboprompt", "llm1.5b", "llm3b", "llm7b")
+sys.path.insert(0, str(REPO / "experiments/exp58_journal_judge"))
+from orth_fix import near_match  # noqa: E402  (orthographic tolerance, as the judged labels)
 
 
 def baseline(col: str) -> str | None:
@@ -77,19 +82,26 @@ def cluster_ci(a, b, g, n=1000, seed=0):
     return [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]
 
 
-def score(corpus: str, tag: str, docs: str, termdef: str = "term_domain", effects: bool = True) -> dict:
+def score(corpus: str, tag: str, docs: str, termdef: str = "term_domain", effects: bool = True,
+          systems: tuple = SYSTEMS, base_tag: str | None = None) -> dict:
     import jiwer
     import sacrebleu
     d = corpus_dir(corpus)
     sents, words, doc_of = load_corpus(corpus)
     keep = select_docs(sents, doc_of, docs)
     out = {}
-    for sname in SYSTEMS:
+    for sname in systems:
         f = d / f"bias_{sname}_{tag}.jsonl"
         if f.exists():
             for k, r in resume(f).items():
                 out.setdefault(k, {}).update({f"{sname}:{c}": v for c, v in r.items()
                                               if c.split("_")[0] in ("asr", "st", "mt", "mtg", "llm")})
+            fb = d / f"bias_{sname}_{base_tag}.jsonl"
+            if base_tag and fb.exists():  # no-glossary arms of another tag (identical decoding) as the baseline
+                for k, r in resume(fb).items():
+                    if k in out:
+                        out[k].update({f"{sname}:{c}": v for c, v in r.items() if c.endswith("_none")
+                                       and f"{sname}:{c}" not in out[k]})
     if not out:
         return {}
     cols = sorted({c for r in out.values() for c in r})
@@ -103,6 +115,9 @@ def score(corpus: str, tag: str, docs: str, termdef: str = "term_domain", effect
     for c in cols:
         if c.split(":")[1].startswith("asr_"):
             df[f"L_{c}"] = [int(LAB.norm(t) not in set(LAB.toks(out[k][c]))) for t, k in zip(df.token, keys)]
+            # O_: exact loss that is not an orthographic near-miss either (Aston for Ashton is kept), the rule
+            # of the corrected recognition judge -> bias effect on losses of the WORD, not of its spelling
+            df[f"O_{c}"] = [int(l and not near_match(t, out[k][c])) for t, k, l in zip(df.token, keys, df[f"L_{c}"])]
         else:
             df[f"L_{c}"] = [int(not LAB.contains(LAB.stems(LAB.toks(out[k][c])), e)) if ok and e else np.nan
                             for k, e, ok in zip(keys, en, ok_en)]
@@ -120,6 +135,16 @@ def score(corpus: str, tag: str, docs: str, termdef: str = "term_domain", effect
             r["bleu"] = sacrebleu.corpus_bleu(hyp, [ref]).score
             r["chrf"] = sacrebleu.corpus_chrf(hyp, [ref]).score
         b = baseline(c)
+        own = f"{c.split(':')[0]}:{_base(c.split(':', 1)[1])}"
+        if own != c and own in cols:  # a run that carries its own no-glossary arm is compared with it
+            b = own
+        if f"O_{c}" in df:
+            r["loss_orth"] = float(df[f"O_{c}"].mean())
+        if b in cols and f"O_{c}" in df and f"O_{b}" in df:
+            oa, ob = df[f"O_{b}"].values.astype(int), df[f"O_{c}"].values.astype(int)
+            r.update({"loss_orth_base": float(oa.mean()), "delta_orth": float(ob.mean() - oa.mean()),
+                      "rescue_orth": float(((oa == 1) & (ob == 0)).sum() / max(1, (oa == 1).sum())),
+                      "mcnemar_p_orth": mcnemar(oa, ob)})
         if b in cols:
             m = df[f"L_{c}"].notna() & df[f"L_{b}"].notna()
             a_, b_ = df.loc[m, f"L_{b}"].values.astype(int), df.loc[m, f"L_{c}"].values.astype(int)
@@ -146,10 +171,12 @@ def main() -> int:
     ap.add_argument("--docs", default="eval")
     ap.add_argument("--corpora", default="epic,europarlst_full,covost2_all")
     ap.add_argument("--termdef", default="term_domain")
+    ap.add_argument("--systems", default=",".join(SYSTEMS), help="subset (one report per system for partial runs)")
+    ap.add_argument("--base-tag", default=None, help="take the *_none arms from this tag (weight-sensitivity runs)")
     a = ap.parse_args()
     rep = {"generated": datetime.now().isoformat(timespec="seconds"), "results": []}
     for c in a.corpora.split(","):
-        r = score(c, a.tag, a.docs, a.termdef)
+        r = score(c, a.tag, a.docs, a.termdef, systems=tuple(a.systems.split(",")), base_tag=a.base_tag)
         if not r:
             continue
         rep["results"].append(r)
@@ -157,6 +184,8 @@ def main() -> int:
         for col, x in r["arms"].items():
             q = " ".join(f"{k}={x[k]:.3f}" for k in ("loss", "rescue", "harm", "delta") if k in x)
             q += f" p={x['mcnemar_p']:.2g}" if "mcnemar_p" in x else ""
+            q += f" | orth: loss={x['loss_orth']:.3f}" if "loss_orth" in x else ""
+            q += f" delta={x['delta_orth']:+.3f} p={x['mcnemar_p_orth']:.2g}" if "mcnemar_p_orth" in x else ""
             q += " " + " ".join(f"{k}={x[k]:.2f}" for k in ("wer", "bleu", "chrf") if k in x)
             print(f"   {col:24s} {q}")
     # Holm over the whole matrix of this report (every biased arm of every system and corpus = one family)
@@ -168,6 +197,12 @@ def main() -> int:
         run = max(run, min(1.0, (len(fam) - k) * r["arms"][c]["mcnemar_p"]))
         r["arms"][c]["mcnemar_p_holm"] = run
     rep["holm_family_size"] = len(fam)
+    famo = [(r, c) for r in rep["results"] for c, x in r["arms"].items() if "mcnemar_p_orth" in x]
+    order, run = sorted(range(len(famo)), key=lambda i: famo[i][0]["arms"][famo[i][1]]["mcnemar_p_orth"]), 0.0
+    for k, i in enumerate(order):  # same Holm, separate family, for the spelling-tolerant recognition metric
+        r, c = famo[i]
+        run = max(run, min(1.0, (len(famo) - k) * r["arms"][c]["mcnemar_p_orth"]))
+        r["arms"][c]["mcnemar_p_orth_holm"] = run
     print(f"Holm family: {len(fam)} biased arms; significant after Holm (p<0.05):")
     for r, c in fam:
         x = r["arms"][c]
@@ -175,7 +210,8 @@ def main() -> int:
             print(f"   {r['corpus']:16s} {c:26s} delta={x['delta']:+.4f} rescue={x['rescue']:.3f} harm={x['harm']:.3f} "
                   f"p_holm={x['mcnemar_p_holm']:.2g}")
     OUT.mkdir(parents=True, exist_ok=True)
-    f = OUT / f"eval_{a.tag}_{a.termdef}_{datetime.now():%Y-%m-%d_%H-%M-%S}.json"
+    sx = "" if a.systems == ",".join(SYSTEMS) else "_" + a.systems.replace(",", "+")
+    f = OUT / f"eval_{a.tag}{sx}_{a.docs}_{a.termdef}_{datetime.now():%Y-%m-%d_%H-%M-%S}.json"
     f.write_text(json.dumps(rep, indent=1))
     print("wrote", f.relative_to(REPO))
     return 0

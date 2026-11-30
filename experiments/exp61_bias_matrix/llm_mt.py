@@ -24,7 +24,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import J0, SFX, chosen_source, corpus_dir, load_corpus, norm, resume  # noqa: E402
 
-MODEL = "Qwen/Qwen2.5-14B-Instruct"
+import os
+# LLM=1.5b|3b|7b (env): smaller Qwen2.5 for the model-size ladder; files bias_llm<size><SFX>_<tag>.jsonl
+LSZ = os.environ.get("LLM", "")
+MODEL = f"Qwen/Qwen2.5-{LSZ.upper()}-Instruct" if LSZ else "Qwen/Qwen2.5-14B-Instruct"
 MAXG = 20
 CTX = {"covost": "an automatic transcript of a sentence read aloud",
        "parl": "an automatic transcript of a sentence from a European Parliament speech"}
@@ -71,7 +74,7 @@ def main() -> int:
     from common import glossaries
     gl_es, _ = glossaries(a.corpus, doc_of)
     wh = resume(d / f"bias_whisper{SFX}_{a.asr_tag or a.tag}.jsonl")
-    out_f = d / f"bias_llm{SFX}_{a.tag}.jsonl"
+    out_f = d / f"bias_llm{LSZ}{SFX}_{a.tag}.jsonl"
     done = resume(out_f)
     ctx = CTX["covost" if a.corpus.startswith("covost2") else "parl"]
     rows = [r for k, r in sorted(wh.items()) if k not in done]

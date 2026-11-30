@@ -45,6 +45,7 @@ def main() -> int:
     ap.add_argument("--asr-tag", default=None, help="Whisper file tag (default: --tag)")
     ap.add_argument("--asr-arms", default=None, help="recognition-side arms to translate (default: all in the file)")
     ap.add_argument("--base-tag", default=None, help="copy mt_none/mtg_none from this tag's NLLB file")
+    ap.add_argument("--docs", default="all", help="document subset (common.select_docs mode) of the Whisper file")
     a = ap.parse_args()
     a.mt_arms = a.mt_arms or f"oracle,{chosen_source()}"
     mt_arms_ = a.mt_arms.split(",")
@@ -63,9 +64,11 @@ def main() -> int:
                                             | {f"{p}_{g}" for g in mt_arms_ for p in ("mt_mt", "mt_both", "mtg")})
     mt_arms = a.mt_arms.split(",")
     gold = {(s["session"], s["sent"]): CAS.gold_text(words[(s["session"], s["sent"])]) for s in sents}
+    from common import select_docs
+    keepd = select_docs(sents, doc_of, a.docs)
     by_doc = {}
     for k, r in wh.items():
-        if k not in done:
+        if k not in done and r["doc"] in keepd:
             by_doc.setdefault(r["doc"], []).append(r)
     if a.limit:
         by_doc = dict(list(by_doc.items())[:a.limit])
