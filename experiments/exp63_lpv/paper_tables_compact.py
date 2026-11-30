@@ -136,7 +136,19 @@ def main() -> int:
     (OUT / "lpv_compact_macros.tex").write_text(
         "".join(f"\\expandafter\\def\\csname lpv@{k}\\endcsname{{{v}}}\n" for k, v in mac.items()))
     print(mac)
+    english3()
     return 0
+
+
+def english3() -> None:
+    """English table for the main text: the three Whisper listeners and the comparison systems, cut from the
+    full table that paper_tables_lpv.py writes (tables/lpv_english.tex)."""
+    keep = ("Whisper base + NLLB", "Whisper small + NLLB", "Whisper large-v3 + NLLB")
+    lines = (OUT / "lpv_english.tex").read_text().splitlines()
+    rows = [l for l in lines if l.startswith(keep)]
+    i = lines.index("\\midrule")
+    (OUT / "lpv_english3.tex").write_text("\n".join(rows + lines[i:]) + "\n")
+
 
 
 if __name__ == "__main__":
