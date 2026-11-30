@@ -16,7 +16,7 @@
 **[Try the interactive walk-through](https://anmol2059.github.io/where-terms-get-lost/)** ·
 [How it works](#how-it-works) · [Results](#results) · [Reproduce](#reproducing) · [Repository](#repository-map) · [Citation](#citation)
 
-<img src="docs/img/overview.png" alt="Listen-Propose-Verify: a listener transcribes the speech, a term memory and a language model propose candidates, and a CTC verifier listens to the audio again before the transcript is translated" width="860">
+<img src="web/public/img/overview.png" alt="Listen-Propose-Verify: a listener transcribes the speech, a term memory and a language model propose candidates, and a CTC verifier listens to the audio again before the transcript is translated" width="860">
 
 </div>
 
@@ -114,13 +114,15 @@ python experiments/exp63_lpv/paper_tables_lpv.py
 ```
 
 `finish.sh` and `*_chain.sh` are the exact orchestration we ran on two GPU servers (paths are site-specific).
-`export_demo.py` writes the data of the walk-through in `docs/`.
+`export_demo.py --out web` writes the data and audio of the walk-through. To preview the site: `cd web && npm install && npm run dev`.
+For GitHub Pages: `NEXT_PUBLIC_BASE_PATH=/where-terms-get-lost npm run build` and copy `web/out/` to `docs/`.
 
 ## Repository map
 
 ```
 where-terms-get-lost/
-├── docs/                           interactive walk-through (GitHub Pages): index.html, app.js, data/, audio/
+├── web/                            project page and interactive walk-through (Next.js; deploy on Vercel with root web/)
+├── docs/                           static export of web/ served by GitHub Pages
 ├── experiments/
 │   ├── exp50_journal_build/        EPIC units, sentences, speaker metadata
 │   ├── exp51_journal_cascade/      Whisper and CTC recognition -> NLLB cascade
@@ -144,7 +146,7 @@ where-terms-get-lost/
 ## Data and licences
 
 The code is MIT-licensed. EPIC v2.0 is distributed under CC BY-NC 4.0; Europarl-ST and CoVoST 2 are available from
-their authors. The three audio excerpts in `docs/audio/` are from Europarl-ST v1.1 (European Parliament speech,
+their authors. The three audio excerpts in `web/public/audio/` are from Europarl-ST v1.1 (European Parliament speech,
 CC BY-NC 4.0) and are included only for the walk-through. The labelled term lists, repaired transcripts and their
 translations are released with the paper.
 

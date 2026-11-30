@@ -1,10 +1,10 @@
-"""Export the three Europarl-ST examples of the paper for the interactive walk-through (docs/ of the code repo).
+"""Export the three Europarl-ST examples of the paper for the interactive walk-through (web/ of the code repo).
 
-Writes <out>/data/examples.json and <out>/audio/<name>.mp3. Everything comes from the actual run: Whisper base
+Writes <out>/data/examples.json and <out>/public/audio/<name>.mp3 (the Next.js site in web/). Everything comes from the actual run: Whisper base
 transcript, the LPV trace (candidates, spotting score s, Delta, Delta_del, frame span), the calibrated setting, the
 repaired transcripts per proposer arm and their NLLB-200 3.3B translations.
 
-    venv/bin/python experiments/exp63_lpv/export_demo.py --out <repo>/docs
+    venv/bin/python experiments/exp63_lpv/export_demo.py --out <repo>/web
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def main() -> int:
     a = ap.parse_args()
     out = Path(a.out)
     (out / "data").mkdir(parents=True, exist_ok=True)
-    (out / "audio").mkdir(parents=True, exist_ok=True)
+    (out / "public/audio").mkdir(parents=True, exist_ok=True)
     ex, _ = mv.load()
     chosen = json.loads((HERE / "results/chosen_base.json").read_text())["arms"]
     d = corpus_dir("europarlst_full")
@@ -82,10 +82,10 @@ def main() -> int:
         L = llm.get(k, {})
         ref = CAS.gold_text(WORDS[k])
         audio = f"audio/{name}.mp3"
-        wav = out / f"audio/{name}.wav"
+        wav = out / f"public/audio/{name}.wav"
         sf.write(str(wav), e["audio"], e["sr"])
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-ac", "1", "-b:a", "64k",
-                        str(out / audio)], check=True)
+                        str(out / "public" / audio)], check=True)
         wav.unlink()
         res.append({"id": name, "title": STORY[name][0], "story": STORY[name][1],
                     "session": k[0], "sentence": k[1], "duration": round(e["dur"], 2), "audio": audio,

@@ -57,3 +57,7 @@ credentials*.json
 !docs/audio/*.mp3
 !docs/data/
 !docs/data/*.json
+!web/public/audio/
+!web/public/audio/*.mp3
+!web/data/
+!web/data/*.json

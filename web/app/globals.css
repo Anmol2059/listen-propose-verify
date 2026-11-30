@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; }
+body { @apply bg-paper text-ink font-sans antialiased; }
+::selection { background: #d6efe9; }
+.section { @apply mx-auto max-w-5xl px-5; }
+.eyebrow { @apply text-[12px] font-semibold uppercase tracking-[0.14em] text-ver; }
+.h2 { @apply font-serif text-[30px] leading-tight tracking-tight text-ink md:text-[34px]; }
+.lead { @apply text-[17px] leading-relaxed text-[#3a464e]; }
+.card { @apply rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(16,24,40,.04)]; }
+mark.d { @apply rounded bg-[#fde5d4] px-1 text-[#7a3410]; }
+mark.g { @apply rounded bg-ver-soft px-1 font-semibold text-[#00574d]; }
+mark.b { @apply rounded bg-bad-soft px-1 font-semibold text-bad; }
