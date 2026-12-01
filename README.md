@@ -13,8 +13,10 @@
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
-**[Try the interactive walk-through](https://listen-propose-verify.vercel.app)** ·
-[How it works](#how-it-works) · [Results](#results) · [Reproduce](#reproducing) · [Repository](#repository-map) · [Citation](#citation)
+<a href="https://listen-propose-verify.vercel.app"><img alt="Try the interactive demo" src="https://img.shields.io/badge/%E2%96%B6%20Try%20the%20interactive%20demo-listen--propose--verify.vercel.app-E8590C?style=for-the-badge"></a>
+
+**Step through three real Europarl-ST sentences: hear the audio, see what the recognizer wrote, which terms were
+proposed, and how the verifier scored each one.**
 
 <img src="web/public/img/overview.png" alt="Listen-Propose-Verify: a listener transcribes the speech, a term memory and a language model propose candidates, and a CTC verifier listens to the audio again before the transcript is translated" width="860">
 
