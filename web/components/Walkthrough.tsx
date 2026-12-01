@@ -16,7 +16,7 @@ const TONE: Record<string, string> = {
 };
 const VERDICT: Record<string, string> = {
   arancel: "The term reaches the audience: the English now says “the tariff reduction”.",
-  cicaa: "The record's CICAA scores too low in the audio and is rejected; the language model's ICAT fits the frames and replaces the non-word ICAD.",
+  marruecos: "The audio settles it: the memory's Marruecos fits the frames and is written; the language model's guess arroces (rice) does not and is rejected. Without the check, the English would read “trade relations like rice”.",
   pepinos: "Leaving the sentence alone is the right outcome: without the check, the language model would have turned the cucumbers into peppers.",
 };
 

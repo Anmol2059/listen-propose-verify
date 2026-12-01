@@ -1,4 +1,4 @@
-"""Export the three Europarl-ST examples of the paper for the interactive walk-through (web/ of the code repo).
+"""Export three Europarl-ST examples for the interactive walk-through (web/ of the code repo).
 
 Writes <out>/data/examples.json and <out>/public/audio/<name>.mp3 (the Next.js site in web/). Everything comes from the actual run: Whisper base
 transcript, the LPV trace (candidates, spotting score s, Delta, Delta_del, frame span), the calibrated setting, the
@@ -30,6 +30,10 @@ STORY = {
     "cicaa": ("A term the record writes but the speaker did not say",
               "The official record writes CICAA (the Spanish acronym), but the speaker said ICAT in English. A glossary "
               "would push the recorded form; LPV only accepts what the audio supports."),
+    "marruecos": ("A wrong guess the audio rejects",
+                  "The speaker says Marruecos (Morocco). Whisper base writes como arruecos. Reading text only, the "
+                  "language model guesses arroces (rice); the term memory proposes Marruecos. Only one of them fits "
+                  "the audio."),
     "pepinos": ("A correct word the language model would break",
                 "Whisper base is right: pepinos (cucumbers). The language model, reading text only, 'corrects' it to "
                 "pimientos (peppers). The acoustic check rejects that edit."),
@@ -50,7 +54,7 @@ def main() -> int:
     global WORDS
     WORDS = load_corpus("europarlst_full")[1]
     res = []
-    for name in ("arancel", "cicaa", "pepinos"):
+    for name in ("arancel", "marruecos", "pepinos"):
         e = ex[name]
         tr, k = e["trace"], e["key"]
         H = tr["H"]

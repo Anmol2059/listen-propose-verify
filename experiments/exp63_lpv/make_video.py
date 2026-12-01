@@ -209,7 +209,8 @@ def load():
     lpv, mt = resume(d / "bias_lpvbase_lpv.jsonl"), resume(d / "bias_lpvbasemt_lpv.jsonl")
     ex = {}
     for name, k in (("arancel", ("en.20110202.18.3-255-000", 14)), ("cicaa", ("en.20120522.20.2-485-000", 6)),
-                    ("pepinos", ("en.20110607.6.2-049-000", 2))):
+                    ("pepinos", ("en.20110607.6.2-049-000", 2)),
+                    ("marruecos", ("en.20101124.22.3-413", 11))):
         s = S[k]
         wav, sr = sf.read(str(d / "audio" / f"{k[0]}.wav"), dtype="float32")
         seg = wav[int(s["start"] * sr):int(s["end"] * sr)]
