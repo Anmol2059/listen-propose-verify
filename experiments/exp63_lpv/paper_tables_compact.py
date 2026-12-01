@@ -95,7 +95,7 @@ def main() -> int:
     # ---- verifier table: Whisper base and large-v3
     rows = []
     for key, short, lab in (L3[0], L3[2]):
-        rows.append(f"\\multicolumn{{7}}{{@{{}}l}}{{\\emph{{{lab}}}}} \\\\")
+        rows.append(f"\\multicolumn{{4}}{{@{{}}l}}{{\\emph{{{lab}}}}} \\\\")
         for arm, label in (("mem", "Spot + Fit + Explain (LPV)"), ("spot3", "Spot only"), ("nover", "Fit only")):
             cs = []
             for c, _ in C3:
@@ -104,7 +104,7 @@ def main() -> int:
                 d = 100 * (v["loss"] - n["loss"])
                 st = star(v.get("mcnemar_p"))
                 ds = (f"$-${abs(d):.1f}" if d < -0.05 else f"+{d:.1f}" if d > 0.05 else "0.0") + (f"${st}$" if st else "")
-                cs += [ds, f"{100 * v['harm']:.2f}"]
+                cs.append(f"{ds} / {100 * v['harm']:.2f}")
             rows.append(f"\\quad {label} & " + " & ".join(cs) + " \\\\")
     (OUT / "lpv_verify3.tex").write_text("\n".join(rows) + "\n")
 
